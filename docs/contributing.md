@@ -29,6 +29,14 @@ Beyond these: observability (metrics for standalone-mode ingestion health), depl
 - Follow existing interface patterns rather than inventing parallel ones.
 - Be honest in PRs about limitations and untested edges.
 
+Example:
+
+```sh
+# format, then run the same checks CI runs
+make fmt
+make ci
+```
+
 ## Wave participants
 
 Issues are tagged with complexity (Trivial / Medium / High) mapping to the Drips points system. Read the issue fully before requesting assignment, and ask questions in the thread — clarifying scope early beats reworking late.
