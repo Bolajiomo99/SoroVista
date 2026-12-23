@@ -35,6 +35,13 @@ An `EventSource` abstraction picks up events either by polling the RPC itself or
 - **[REST API reference](reference/api.md)** — every endpoint with examples
 - **[Contributing](contributing.md)** — SoroVista is built to be extended
 
+For example, the Quickstart takes you from starting the standalone stack to browsing a contract in two commands:
+
+```bash
+docker compose up -d
+curl 'http://localhost:8080/api/contracts/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'
+```
+
 ## Project links
 
 - Source: [github.com/sorotrail/SoroVista](https://github.com/sorotrail)
