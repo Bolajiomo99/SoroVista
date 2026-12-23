@@ -1,6 +1,8 @@
 package buildinfo_test
 
 import (
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -64,4 +66,25 @@ func TestReleasePipelineLdflagsMatchBuildinfoSymbols(t *testing.T) {
 	if !strings.Contains(string(goreleaserRaw), "CGO_ENABLED=0") {
 		t.Error(".goreleaser.yaml must set CGO_ENABLED=0")
 	}
+}
+
+func ExampleInfo() {
+	info := buildinfo.Info{
+		Version: "v1.2.3",
+		Commit:  "70906ac",
+		Date:    "2026-12-15T00:17:28Z",
+	}
+
+	out, err := json.MarshalIndent(info, "", "  ")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(string(out))
+	// Output:
+	// {
+	//   "version": "v1.2.3",
+	//   "commit": "70906ac",
+	//   "build_date": "2026-12-15T00:17:28Z"
+	// }
 }

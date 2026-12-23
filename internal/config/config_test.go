@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log/slog"
 	"os"
 	"strings"
@@ -526,4 +527,19 @@ func TestGetenv(t *testing.T) {
 		t.Setenv(key, "")
 		assert.Equal(t, "", getenv(key, ""))
 	})
+}
+
+func ExampleLoad() {
+	os.Setenv("DATABASE_URL", "postgres://localhost/sorovista")
+	defer os.Unsetenv("DATABASE_URL")
+
+	cfg, err := Load()
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+
+	fmt.Println(cfg.SourceMode)
+	// Output:
+	// rpc
 }

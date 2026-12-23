@@ -1,12 +1,64 @@
 package source
 
 import (
+	"context"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func ExampleTypeCount() {
+	counts := []TypeCount{
+		{Type: "contract", Count: 12},
+		{Type: "system", Count: 3},
+	}
+	for _, count := range counts {
+		fmt.Printf("%s: %d\n", count.Type, count.Count)
+	}
+	// Output:
+	// contract: 12
+	// system: 3
+}
+
+func ExampleContractQuery() {
+	query := ContractQuery{
+		Search: "token",
+		Limit:  10,
+	}
+	fmt.Printf("Find up to %d contracts matching %q.\n", query.Limit, query.Search)
+	// Output:
+	// Find up to 10 contracts matching "token".
+}
+
+func ExampleEventQuery() {
+	query := EventQuery{
+		ContractID: "token-contract",
+		Type:       "contract",
+		FromLedger: 100,
+		ToLedger:   200,
+		Limit:      25,
+	}
+	fmt.Printf("Find up to %d %s events for %s from ledger %d through %d.\n",
+		query.Limit, query.Type, query.ContractID, query.FromLedger, query.ToLedger)
+	// Output:
+	// Find up to 25 contract events for token-contract from ledger 100 through 200.
+}
+
+func ExampleContract() {
+	contract := Contract{
+		ID:          "token-contract",
+		EventCount:  42,
+		FirstLedger: 100,
+		LastLedger:  200,
+	}
+	fmt.Printf("%s emitted %d events between ledgers %d and %d.\n",
+		contract.ID, contract.EventCount, contract.FirstLedger, contract.LastLedger)
+	// Output:
+	// token-contract emitted 42 events between ledgers 100 and 200.
+}
 
 func TestNormalizeLimit(t *testing.T) {
 	tests := []struct {
@@ -32,6 +84,53 @@ func TestNormalizeLimit(t *testing.T) {
 			assert.Equal(t, tt.want, NormalizeLimit(tt.limit))
 		})
 	}
+}
+
+type exampleEventSource struct {
+	events []Event
+}
+
+func (s exampleEventSource) ListContracts(context.Context, ContractQuery) (ContractPage, error) {
+	return ContractPage{}, nil
+}
+
+func (s exampleEventSource) ListEvents(context.Context, EventQuery) (EventPage, error) {
+	return EventPage{Events: s.events}, nil
+}
+
+func (s exampleEventSource) GetEvent(context.Context, string) (Event, error) {
+	return Event{}, ErrNotFound
+}
+
+func (s exampleEventSource) ContractStats(context.Context, string) (ContractStats, error) {
+	return ContractStats{}, nil
+}
+
+func (s exampleEventSource) EventBuckets(context.Context, BucketQuery) (BucketSeries, error) {
+	return BucketSeries{}, nil
+}
+
+func (s exampleEventSource) Stats(context.Context) (Stats, error) {
+	return Stats{}, nil
+}
+
+func (s exampleEventSource) Status(context.Context) Status {
+	return Status{Healthy: true, State: StateOK}
+}
+
+func ExampleEventSource() {
+	var events EventSource = exampleEventSource{
+		events: []Event{{ID: "0000000000000000001-0000000001", ContractID: "CABC"}},
+	}
+
+	page, err := events.ListEvents(context.Background(), EventQuery{ContractID: "CABC"})
+	if err != nil {
+		fmt.Println("listing events:", err)
+		return
+	}
+	fmt.Printf("found %d event for %s\n", len(page.Events), page.Events[0].ContractID)
+
+	// Output: found 1 event for CABC
 }
 
 // TestCountEventsIntoBuckets covers the pure tallying logic directly, without
@@ -125,4 +224,70 @@ func TestCountEventsIntoBucketsInvalidRanges(t *testing.T) {
 			assert.Zero(t, total)
 		})
 	}
+}
+
+func ExampleContractPage() {
+	page := ContractPage{
+		Contracts: []Contract{
+			{ID: "CABC123", EventCount: 42, FirstLedger: 100, LastLedger: 142},
+		},
+		NextCursor: "next-page",
+	}
+
+	contract := page.Contracts[0]
+	fmt.Printf("%s has %d events\n", contract.ID, contract.EventCount)
+	fmt.Println(page.NextCursor != "")
+	// Output:
+	// CABC123 has 42 events
+	// true
+}
+
+func ExampleEventBucket() {
+	start := time.Date(2025, 1, 1, 12, 0, 0, 0, time.UTC)
+	bucket := EventBucket{
+		Start: start,
+		End:   start.Add(15 * time.Minute),
+		Count: 3,
+	}
+
+	fmt.Printf("%s: %d events\n", bucket.Start.Format("15:04"), bucket.Count)
+	// Output: 12:00: 3 events
+}
+
+func ExampleEventPage() {
+	page := EventPage{
+		Events: []Event{
+			{ID: "0000000000000001-0000000001", ContractID: "CABC123"},
+		},
+		NextCursor: "next-page",
+	}
+
+	fmt.Printf("%d event for %s\n", len(page.Events), page.Events[0].ContractID)
+	fmt.Println(page.NextCursor != "")
+	// Output:
+	// 1 event for CABC123
+	// true
+}
+
+func ExampleContractStats() {
+	stats := ContractStats{
+		ContractID:  "CABC123",
+		TotalEvents: 42,
+		FirstLedger: 100,
+		LastLedger:  142,
+		TypeBreakdown: []TypeCount{
+			{Type: "transfer", Count: 30},
+			{Type: "mint", Count: 12},
+		},
+	}
+
+	fmt.Printf("%s: %d events, ledgers %d-%d\n",
+		stats.ContractID, stats.TotalEvents, stats.FirstLedger, stats.LastLedger)
+	for _, count := range stats.TypeBreakdown {
+		fmt.Printf("%s: %d\n", count.Type, count.Count)
+	}
+	// Output:
+	// CABC123: 42 events, ledgers 100-142
+	// transfer: 30
+	// mint: 12
 }
