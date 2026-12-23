@@ -1,0 +1,7 @@
+# Default owner for all changes.
+* @khaylebfortune
+
+# Sensitive paths with explicit owners.
+/.github/workflows/ @khaylebfortune
+/Dockerfile @khaylebfortune
+/SECURITY.md @khaylebfortune

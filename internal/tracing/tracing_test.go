@@ -2,6 +2,7 @@ package tracing
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -142,3 +143,24 @@ func TestHTTPClientPropagatesTrace(t *testing.T) {
 }
 
 var _ sdktrace.SpanExporter = (*tracetest.InMemoryExporter)(nil)
+
+func ExampleSetup() {
+	ctx := context.Background()
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+
+	tr, err := Setup(ctx, Config{
+		Enabled:     false,
+		ServiceName: "sorovista",
+	}, log)
+	if err != nil {
+		fmt.Println("setup error:", err)
+		return
+	}
+	defer func() {
+		_ = tr.Shutdown(ctx)
+	}()
+
+	fmt.Println("enabled:", tr.Enabled())
+	// Output:
+	// enabled: false
+}
