@@ -36,4 +36,9 @@ RUN adduser -D -H sorovista && apk add --no-cache ca-certificates
 USER sorovista
 COPY --from=build /out/sorovista /usr/local/bin/sorovista
 EXPOSE 8080
+# Uses busybox wget from the Alpine base. The check targets the default
+# HTTP_ADDR (:8080); if HTTP_ADDR is changed, update this URL or the check
+# will report the container as unhealthy even while it serves on another port.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/livez >/dev/null || exit 1
 ENTRYPOINT ["sorovista"]
