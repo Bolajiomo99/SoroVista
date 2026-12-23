@@ -1,0 +1,12 @@
+# Keep the build context small and cache-friendly. The image only needs
+# go.mod, go.sum, cmd/, internal/, pkg/ and any embedded assets.
+.git
+.github
+.claude
+docs
+bin
+dist
+.env
+*.test
+coverage.out
+go-test-output.txt

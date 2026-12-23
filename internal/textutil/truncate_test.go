@@ -1,6 +1,7 @@
 package textutil
 
 import (
+	"fmt"
 	"testing"
 	"unicode/utf8"
 
@@ -30,6 +31,14 @@ func TestTruncateRunes(t *testing.T) {
 	}
 }
 
+func ExampleTruncateRunes() {
+	fmt.Println(TruncateRunes("日本語の文章", 4))
+	fmt.Println(TruncateRunes("stellar", 10))
+	// Output:
+	// 日本語の…
+	// stellar
+}
+
 func TestTruncateBytes(t *testing.T) {
 	tests := []struct {
 		name string
@@ -53,6 +62,14 @@ func TestTruncateBytes(t *testing.T) {
 	}
 }
 
+func ExampleTruncateBytes() {
+	fmt.Println(TruncateBytes("日本語", 4))
+	fmt.Println(TruncateBytes("stellar", 10))
+	// Output:
+	// 日…
+	// stellar
+}
+
 func TestShortenRunes(t *testing.T) {
 	tests := []struct {
 		name string
@@ -74,4 +91,12 @@ func TestShortenRunes(t *testing.T) {
 			assert.True(t, utf8.ValidString(got))
 		})
 	}
+}
+
+func ExampleShortenRunes() {
+	fmt.Println(ShortenRunes("CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM", 4))
+	fmt.Println(ShortenRunes("stellar", 4))
+	// Output:
+	// CAAA…D2KM
+	// stellar
 }
