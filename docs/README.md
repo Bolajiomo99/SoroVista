@@ -41,4 +41,11 @@ An `EventSource` abstraction picks up events either by polling the RPC itself or
 - Issues & contribution opportunities: [GitHub Issues](https://github.com/sorotrail)
 - Sister projects, same org: **SoroTrail** (indexes events) and **SoroBeacon** (alerts on them) — SoroVista is the third leg: explores them.
 
+For example, clone the source repo to get started locally:
+
+```bash
+git clone https://github.com/sorotrail/SoroVista.git
+cd SoroVista
+```
+
 SoroVista is licensed under Apache-2.0.
