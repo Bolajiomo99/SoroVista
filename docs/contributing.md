@@ -32,3 +32,19 @@ Beyond these: observability (metrics for standalone-mode ingestion health), depl
 ## Wave participants
 
 Issues are tagged with complexity (Trivial / Medium / High) mapping to the Drips points system. Read the issue fully before requesting assignment, and ask questions in the thread — clarifying scope early beats reworking late.
+
+**Example:** Pick a Trivial docs issue, get assigned, and open a PR that closes it:
+
+```bash
+# 1. Read the issue and ask the maintainer to assign you.
+# 2. Branch from an up-to-date main.
+git checkout main && git pull
+git checkout -b feature/docs-example
+
+# 3. Make the change, then check it before pushing.
+make fmt && make ci
+
+# 4. Open a PR whose body closes the issue and shows the test output.
+gh pr create --title "docs: add an example" \
+  --body "Closes #123. make ci passes; docs change only."
+```
