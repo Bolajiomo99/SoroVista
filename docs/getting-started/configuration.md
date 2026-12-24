@@ -17,9 +17,17 @@ All configuration is via environment variables. With Docker Compose, set them in
 | `EVENT_RETENTION` | unset (keep forever) | **Delete** stored events older than this duration, measured against `ledger_closed_at`. Examples: `720h` (30 days), `2160h` (90 days). Unset keeps everything. Standalone mode only. |
 | `HTTP_ADDR` | `:8080` | Listen address for the UI and API. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, or `error`. |
+| `RATE_LIMIT_RPS` | unset (off) | Sustained requests/second per client for `/api`. |
+| `RATE_LIMIT_BURST` | unset (off) | Burst allowance per client for `/api`. |
 | `RATE_LIMIT_TRUSTED_PROXY` | `false` | Trust `X-Forwarded-For` for per-client API rate-limit keys. |
 
 SoroVista validates configuration at startup: if `SOURCE_MODE=rpc` but `DATABASE_URL` is missing, or `SOURCE_MODE=sorotrail` but `SOROTRAIL_URL` is missing, it fails fast with a clear message rather than starting in a broken state.
+
+## API rate limiting
+
+`RATE_LIMIT_RPS` sets the sustained requests/second allowed per client for `/api`, and `RATE_LIMIT_BURST` sets the maximum instantaneous burst allowance. Set both variables together; setting only one is a configuration error. Leaving both unset disables rate limiting (the default).
+
+Rejected requests receive `429 Too Many Requests` with a `Retry-After` response header.
 
 ## Trusted proxies for API rate limiting
 
