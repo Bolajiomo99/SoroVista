@@ -45,6 +45,14 @@ For example, `GET /api/events/0016880389704384512-0000000003` returns a decoded 
 
 An `EventSource` abstraction picks up events either by polling the RPC itself or by reading from a SoroTrail instance, decodes them into readable form, and serves them through both a server-rendered web UI and a plain JSON API.
 
+For example, with the standalone stack running (`docker compose up -d`), `/readyz` reports the active source and the same decoded event is served as both JSON and HTML:
+
+```bash
+curl -s http://localhost:8080/readyz
+curl -s 'http://localhost:8080/api/events/0016880389704384512-0000000003'
+curl -s 'http://localhost:8080/events/0016880389704384512-0000000003'
+```
+
 ## Where to go next
 
 - **[Quickstart](getting-started/quickstart.md)** — browsing a contract in a few minutes
