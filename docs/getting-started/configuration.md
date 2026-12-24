@@ -17,8 +17,13 @@ All configuration is via environment variables. With Docker Compose, set them in
 | `EVENT_RETENTION` | unset (keep forever) | **Delete** stored events older than this duration, measured against `ledger_closed_at`. Examples: `720h` (30 days), `2160h` (90 days). Unset keeps everything. Standalone mode only. |
 | `HTTP_ADDR` | `:8080` | Listen address for the UI and API. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, or `error`. |
+| `RATE_LIMIT_TRUSTED_PROXY` | `false` | Trust `X-Forwarded-For` for per-client API rate-limit keys. |
 
 SoroVista validates configuration at startup: if `SOURCE_MODE=rpc` but `DATABASE_URL` is missing, or `SOURCE_MODE=sorotrail` but `SOROTRAIL_URL` is missing, it fails fast with a clear message rather than starting in a broken state.
+
+## Trusted proxies for API rate limiting
+
+`RATE_LIMIT_TRUSTED_PROXY=false` by default. When enabled, the limiter uses the first entry of `X-Forwarded-For` as the client key instead of the connection address. Enable it only behind a load balancer or reverse proxy that overwrites this header for every request. If clients can reach SoroVista directly while this setting is enabled, they can spoof `X-Forwarded-For` and evade the per-client limit.
 
 ### `RETENTION_LEDGERS` vs `EVENT_RETENTION`
 
