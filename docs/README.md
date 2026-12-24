@@ -48,4 +48,11 @@ curl 'http://localhost:8080/api/contracts/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG
 - Issues & contribution opportunities: [GitHub Issues](https://github.com/sorotrail)
 - Sister projects, same org: **SoroTrail** (indexes events) and **SoroBeacon** (alerts on them) — SoroVista is the third leg: explores them.
 
+For example, clone the source repo to get started locally:
+
+```bash
+git clone https://github.com/sorotrail/SoroVista.git
+cd SoroVista
+```
+
 SoroVista is licensed under Apache-2.0.
