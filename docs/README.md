@@ -8,6 +8,24 @@ SoroVista is a browsable UI and read-only API for exploring Soroban contracts an
 
 Stellar's general-purpose explorers are built around transactions and payments; decoded **contract event** data — what a Soroban contract emitted, with human-readable topics and values — is hard to browse. SoroVista fills that gap: point it at a network (or at a [SoroTrail](https://github.com/sorotrail/SoroTrail) instance) and get a focused, searchable window into contract activity.
 
+For example, `GET /api/events/0016880389704384512-0000000003` returns a decoded event instead of raw XDR:
+
+```json
+{
+  "id": "0016880389704384512-0000000003",
+  "contract_id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "ledger": 3930272,
+  "type": "contract",
+  "tx_hash": "bcd19d1ae7ca70115c19a5098652b242e5c98c9f2ed9355f07433f99d84920dd",
+  "in_successful_call": true,
+  "topics": [
+    {"symbol": "fee"},
+    {"address": "GDS2XSFBG5KQ3G3UNGSA6EX6E4OS3CSBS3NHFS7AGWZP67KD7T46HQJH"}
+  ],
+  "value": {"i128": "26039"}
+}
+```
+
 - **Two operating modes** — index events itself by polling Stellar RPC directly (standalone), or read from an existing SoroTrail indexer's API for deeper history (upstream)
 - **Readable by default** — events are decoded from XDR into structured, browsable data, not raw ScVals
 - **Searchable** — find a contract by ID, or jump straight to an event by its id
