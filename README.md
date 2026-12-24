@@ -356,6 +356,28 @@ stored, so clients can parse them.
 
 Standalone mode only. Upstream mode uses no database.
 
+**Example:** insert a decoded transfer event and then query events for its contract:
+
+```sql
+INSERT INTO events (
+  id, contract_id, ledger, type, tx_hash, topics, value, ledger_closed_at
+) VALUES (
+  '0016880389704384512-0000000003',
+  'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
+  3930272,
+  'contract',
+  'bcd19d1ae7c...',
+  '[{"symbol":"transfer"},{"address":"GDS2XSFBG5KQ3G3UNGSA6EX6E4OS3CSBS3NHFS7AGWZP67KD7T46HQJH"}]'::jsonb,
+  '{"i128":"26039"}'::jsonb,
+  '2026-08-02T12:43:57+01:00'
+);
+
+SELECT id, contract_id, ledger, topics, value
+FROM events
+WHERE contract_id = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'
+ORDER BY id DESC;
+```
+
 - **`events`** — `id` (TOID, primary key), `contract_id`, `ledger`, `type`,
   `tx_hash`, `tx_index`, `op_index`, `in_successful_call`, `topics` (jsonb),
   `value` (jsonb), `ledger_closed_at`, `created_at`. Indexed on `contract_id`,
