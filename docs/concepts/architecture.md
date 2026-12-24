@@ -23,6 +23,15 @@ This is the design choice that defines SoroVista. `internal/source` declares an 
 
 Everything above this interface — decoding, the API, the web UI — is written against `EventSource` and doesn't know or care which implementation is active. Adding a third source (a different indexer, a different network) means implementing the interface, not touching the rest of the app.
 
+**Example:** A handler asks the interface for the latest events and works with either implementation:
+
+```go
+func latestEvents(ctx context.Context, src source.EventSource) (source.EventPage, error) {
+	// No mode check: rpc and sorotrail both satisfy EventSource.
+	return src.ListEvents(ctx, source.EventQuery{Limit: 10})
+}
+```
+
 ## Components
 
 **Decoder** (`internal/decode`) — turns raw XDR ScVals into structured, readable JSON. Behind an interface so decoding quality (e.g. recognizing standard event shapes) can improve independently of everything else.
@@ -36,6 +45,19 @@ Everything above this interface — decoding, the API, the web UI — is written
 **RPC client** (`internal/rpc`) — wraps the Stellar RPC methods behind an interface, used by the `rpc` EventSource implementation.
 
 **Entry point** (`cmd/sorovista`) — wires config, the selected EventSource, the store (if standalone), the API, and the web UI, with graceful shutdown.
+
+**Example:** The entry point starts the components, and the API and web UI serve the same decoded data:
+
+```bash
+# Start the wired components (config, EventSource, store, API, web UI)
+make run
+
+# The JSON API returns the decoded event...
+curl -s http://localhost:8080/api/events/0016880389704384512-0000000003
+
+# ...and the web UI renders the same event as a page.
+curl -s http://localhost:8080/events/0016880389704384512-0000000003
+```
 
 ## Why two modes instead of one
 
