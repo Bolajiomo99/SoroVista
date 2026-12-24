@@ -19,6 +19,7 @@ All configuration is via environment variables. With Docker Compose, set them in
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, or `error`. |
 | `RATE_LIMIT_RPS` | unset (off) | Sustained requests/second per client for `/api`. |
 | `RATE_LIMIT_BURST` | unset (off) | Burst allowance per client for `/api`. |
+| `RATE_LIMIT_TRUSTED_PROXY` | `false` | Trust `X-Forwarded-For` for per-client API rate-limit keys. |
 
 SoroVista validates configuration at startup: if `SOURCE_MODE=rpc` but `DATABASE_URL` is missing, or `SOURCE_MODE=sorotrail` but `SOROTRAIL_URL` is missing, it fails fast with a clear message rather than starting in a broken state.
 
@@ -27,6 +28,10 @@ SoroVista validates configuration at startup: if `SOURCE_MODE=rpc` but `DATABASE
 `RATE_LIMIT_RPS` sets the sustained requests/second allowed per client for `/api`, and `RATE_LIMIT_BURST` sets the maximum instantaneous burst allowance. Set both variables together; setting only one is a configuration error. Leaving both unset disables rate limiting (the default).
 
 Rejected requests receive `429 Too Many Requests` with a `Retry-After` response header.
+
+## Trusted proxies for API rate limiting
+
+`RATE_LIMIT_TRUSTED_PROXY=false` by default. When enabled, the limiter uses the first entry of `X-Forwarded-For` as the client key instead of the connection address. Enable it only behind a load balancer or reverse proxy that overwrites this header for every request. If clients can reach SoroVista directly while this setting is enabled, they can spoof `X-Forwarded-For` and evade the per-client limit.
 
 ### `RETENTION_LEDGERS` vs `EVENT_RETENTION`
 
